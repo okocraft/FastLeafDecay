@@ -1,0 +1,14 @@
+{
+  "minecraft": {
+    "fromCatalog": "../gradle/libs.versions.toml#paper"
+  },
+  "plugins": [
+    "../build/libs/FastLeafDecay-*.jar"
+  ],
+  "dependencies": [],
+  "reset": [
+    "plugins/FastLeafDecay",
+    "ops.json",
+    "usercache.json"
+  ]
+}
