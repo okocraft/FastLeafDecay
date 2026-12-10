@@ -12,3 +12,10 @@ buildNumber.properties
 !/.mvn/wrapper/maven-wrapper.jar
 
 /.idea
+
+### Gradle ###
+.gradle
+**/build/
+!src/**/build/
+!gradle-wrapper.jar
+/run
