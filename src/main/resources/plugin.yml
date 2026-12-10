@@ -1,5 +1,5 @@
 name: FastLeafDecay
-version: ${project.version}
+version: ${projectVersion}
 main: com.cavetale.fastleafdecay.FastLeafDecayPlugin
 api-version: '1.13'
 description: Speed up Leaf Decay
