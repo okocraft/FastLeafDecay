@@ -44,6 +44,7 @@ export default scenario({
   async run(env, t) {
     const alice = env.bot("Alice");
     const sound = await env.learnSound("Alice", DECAY_SOUND);
+    alice.clear(); // learning the sound played it once; only what the plugin plays counts below
     await t.step("Alice breaks the trunk of a tree in the overworld", async () => {
       await prepareArea(env, "Alice");
       await growTree(env);

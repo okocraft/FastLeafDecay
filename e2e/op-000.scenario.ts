@@ -3,7 +3,6 @@ import { scenario } from "@okocraft/paper-e2e";
 export default scenario({
   id: "OP-000",
   title: "FastLeafDecay enables",
-  bots: ["Alice"],
   async run(env, t) {
     const enabled = env.server.lines.filter((line) => line.includes("Enabling FastLeafDecay"));
     t.check({

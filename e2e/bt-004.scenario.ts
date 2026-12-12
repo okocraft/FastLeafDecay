@@ -7,8 +7,8 @@ const TRUNK_RING = {
   from: [TRUNK.x - 1, -58, TRUNK.z - 1],
   to: [TRUNK.x + 1, -55, TRUNK.z + 1],
 } as const;
-/** Each of the four logs of the trunk may queue a leaf once; more per leaf means the plugin retries in a loop. */
-const MAX_EVENTS_PER_LEAF = 4;
+/** A cancelled decay does not cascade, so a leaf of the ring is queued at most once; more means the plugin retries in a loop. */
+const MAX_EVENTS_PER_LEAF = 1;
 
 export default scenario({
   id: "BT-004",

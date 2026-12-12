@@ -205,6 +205,7 @@ The Baseline Smoke Tests are automated in [`e2e/`](e2e), one scenario file per p
 
 - The trees are built with `setblock`/`fill` (naturally decaying leaves: `persistent=false`) instead of growing them with bone meal, and the trunk is broken by a bot in creative mode, so a real `BlockBreakEvent` starts the decay.
 - `BT-003` and `BT-004` turn the `random_tick_speed` game rule off, so that only the plugin can decay leaves (vanilla decay would also fire `LeavesDecayEvent`). `BT-001` keeps the default.
+- `BT-002` breaks the whole trunk of one of two adjacent trees, so its leaves stay supported by the other tree's trunk; the manual step breaks only part of one trunk.
 - `BT-004` cancels the event with the E2E helper plugin's `e2ecancel` instead of a purpose-made listener.
 - Particles and the quiet break sound are checked in `BT-001` and `BT-003` only; the other scenarios check the leaves alone, and the pass criteria below that say otherwise are marked. Drops and the `LeavesDecayEvent` itself (except in `BT-004`) are not checked.
 
@@ -246,7 +247,6 @@ Covers:
 - CB-004
 - DP-001
 - DP-002
-- DP-005
 - DP-005
 
 Typical duration:
