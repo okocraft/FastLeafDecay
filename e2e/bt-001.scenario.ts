@@ -1,13 +1,23 @@
 import { scenario } from "@okocraft/paper-e2e";
-import { DECAY_TIMEOUT_MS, breakTrunk, growTree, leaves, prepareArea } from "./support.ts";
+import {
+  DECAY_SOUND,
+  DECAY_TIMEOUT_MS,
+  FEEDBACK_PACKETS,
+  breakTrunk,
+  growTree,
+  leaves,
+  prepareArea,
+} from "./support.ts";
 
 const STONE = { x: 14, y: -56, z: 10 } as const;
 
 export default scenario({
   id: "BT-001",
   title: "Leaves that lost their logs decay promptly and completely",
-  bots: ["Alice"],
+  bots: [{ username: "Alice", recordPackets: FEEDBACK_PACKETS }],
   async run(env, t) {
+    const alice = env.bot("Alice");
+    const sound = await env.learnSound("Alice", DECAY_SOUND);
     await prepareArea(env, "Alice");
     await growTree(env);
     const before = await leaves(env);
@@ -28,6 +38,16 @@ export default scenario({
         title: "All leaves of the unsupported canopy are gone within 20 seconds",
         observed: { leavesBefore: before, leavesAfter: after },
         expect: { "the tree had a canopy": before > 20, "every leaf decayed in time": decayed },
+      });
+      const seen = alice.received();
+      t.check({
+        key: "feedback",
+        title: "Decaying leaves show block particles and the quiet break sound",
+        observed: { alice: seen },
+        expect: {
+          "block particles were shown": seen.particles("block") > 0,
+          "the break sound was played": seen.sounds(sound) > 0,
+        },
       });
       t.check({
         key: "neighbors",

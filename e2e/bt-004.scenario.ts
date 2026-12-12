@@ -1,9 +1,14 @@
 import { scenario } from "@okocraft/paper-e2e";
-import { STAY_WINDOW_MS, breakTrunk, growTree, leaves, prepareArea } from "./support.ts";
+import { STAY_WINDOW_MS, TRUNK, breakTrunk, growTree, leaves, prepareArea } from "./support.ts";
 
 const DECAY_EVENT = "org.bukkit.event.block.LeavesDecayEvent";
-/** An event cancelled once per leaf is fine; this many per leaf means the plugin retries in a loop. */
-const MAX_EVENTS_PER_LEAF = 20;
+/** The leaves that touch the trunk: the only ones the plugin looks at, because a cancelled decay does not cascade. */
+const TRUNK_RING = {
+  from: [TRUNK.x - 1, -58, TRUNK.z - 1],
+  to: [TRUNK.x + 1, -55, TRUNK.z + 1],
+} as const;
+/** Each of the four logs of the trunk may queue a leaf once; more per leaf means the plugin retries in a loop. */
+const MAX_EVENTS_PER_LEAF = 4;
 
 export default scenario({
   id: "BT-004",
@@ -17,6 +22,7 @@ export default scenario({
     const cancelling = await env.helper(`e2ecancel ${DECAY_EVENT}`);
     await growTree(env);
     const before = await leaves(env);
+    const ring = await env.count("oak_leaves", [...TRUNK_RING.from], [...TRUNK_RING.to]);
     const mark = env.server.mark();
 
     await t.step("Alice breaks the trunk while another plugin cancels every decay", async () => {
@@ -26,7 +32,10 @@ export default scenario({
         title:
           "No leaf of the canopy is removed after 10 seconds (the cancelled events of `received` show the plugin tried to decay them)",
         control: "received",
-        window: { ms: STAY_WINDOW_MS, reason: "BT-001 shows the canopy would be gone by now" },
+        window: {
+          ms: STAY_WINDOW_MS,
+          reason: "without the cancelling plugin the canopy is gone within seconds (BT-001)",
+        },
         observe: async () => ({ leavesBefore: before, leavesAfter: await leaves(env) }),
         expect: (o) => ({
           "the tree had a canopy": o.leavesBefore > 20,
@@ -54,8 +63,11 @@ export default scenario({
       t.check({
         key: "no-storm",
         title: "The cancelled event is not retried in a storm",
-        observed: { cancelledEvents: cancelled, leaves: before },
-        expect: { "a bounded number of events": cancelled < before * MAX_EVENTS_PER_LEAF },
+        observed: { cancelledEvents: cancelled, leavesAtTrunk: ring },
+        expect: {
+          "leaves touch the trunk": ring > 0,
+          "a bounded number of events": cancelled <= ring * MAX_EVENTS_PER_LEAF,
+        },
       });
     });
   },

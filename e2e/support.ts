@@ -1,10 +1,19 @@
 import type { E2eEnv } from "@okocraft/paper-e2e";
 
-/** How long the plugin gets to decay a canopy that lost its logs (BT-001 shows it takes seconds). */
+/**
+ * How long the plugin gets to decay a canopy that lost its logs. By the plugin's own delays it takes about
+ * a second (BreakDelay 8 ticks, then DecayDelay 2 ticks per cascade step over a handful of steps); the rest is a margin
+ * for a slow runner.
+ */
 export const DECAY_TIMEOUT_MS = 20_000;
 
-/** How long a "the leaves must stay" check watches the canopy. */
+/** How long a "the leaves must stay" check watches the canopy: many times the decay time above. */
 export const STAY_WINDOW_MS = 10_000;
+
+/** The packets of the plugin's feedback: block particles and the quiet break sound. */
+export const FEEDBACK_PACKETS = /world_particles|sound_effect/;
+
+export const DECAY_SOUND = "minecraft:block.grass.break";
 
 export const TRUNK = { x: 10, z: 10 } as const;
 /** The canopy cuboid of {@link growTree}, for counting leaves. */

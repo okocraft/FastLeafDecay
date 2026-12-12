@@ -7,7 +7,10 @@ const PERSISTENT_COUNT = 27;
 /** A third tree that loses its trunk: its canopy must decay, which shows that decay is observable here. */
 const CONTROL_TREE = { x: 22, z: 10 } as const;
 const CONTROL_CANOPY = { from: [20, -58, 8], to: [24, -56, 12] } as const;
-/** After the control tree has decayed, any decay of the other canopies would have shown too. */
+/**
+ * After the control tree has decayed, any decay of the other canopies would have shown too (the plugin acts
+ * 8 ticks after a break, then 2 ticks per cascade step).
+ */
 const OBSERVE_MS = 3_000;
 
 export default scenario({
@@ -28,6 +31,11 @@ export default scenario({
     );
     await env.setBlock(17, -57, 19, "minecraft:oak_log");
     await growTree(env, CONTROL_TREE, 2);
+    const controlBefore = await env.count(
+      "oak_leaves",
+      [...CONTROL_CANOPY.from],
+      [...CONTROL_CANOPY.to],
+    );
     const canopyBefore = await leaves(env);
     const persistentBefore = await env.count(
       "oak_leaves",
@@ -36,12 +44,12 @@ export default scenario({
     );
 
     await t.step(
-      "Alice breaks the log next to the persistent leaves, one of two trunks, and the trunk of a third tree",
+      "Alice breaks the log next to the persistent leaves, the whole trunk of one of two adjacent trees, and the trunk of a third tree",
       async () => {
         await env.teleport("Alice", 16, -60, 19);
         await alice.dig(17, -57, 19);
         await env.teleport("Alice", TRUNK.x + 2, -60, TRUNK.z + 2);
-        await alice.dig(TRUNK.x, -60, TRUNK.z);
+        await breakTrunk(env, "Alice");
         await env.teleport("Alice", CONTROL_TREE.x + 2, -60, CONTROL_TREE.z + 2);
         await breakTrunk(env, "Alice", CONTROL_TREE);
         const controlDecayed = await env.waitUntil(
@@ -52,8 +60,11 @@ export default scenario({
         t.check({
           key: "decay-control",
           title: "A canopy that lost its trunk decays in this scenario (decay is observable)",
-          observed: { controlDecayed },
-          expect: { "the control canopy decayed": controlDecayed },
+          observed: { controlBefore, controlDecayed },
+          expect: {
+            "the control canopy had leaves": controlBefore > 20,
+            "the control canopy decayed": controlDecayed,
+          },
         });
         await t.checkAbsent({
           key: "stay",

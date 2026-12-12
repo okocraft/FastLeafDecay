@@ -201,24 +201,21 @@ Related code:
 
 ## Baseline Smoke Tests
 
-### OP-000: FastLeafDecay enables and a player can join
+The Baseline Smoke Tests are automated in [`e2e/`](e2e), one scenario file per plan item (`OP-000`, `BT-001` to `BT-004`). They run on a real Paper server with a bot player: build the plugin with `./gradlew build`, then run `paper-e2e run` in `e2e/` (the version of `paper-e2e` is pinned in `e2e/e2e.config.json`; see its [README](https://github.com/okocraft/public-ops/tree/main/paper-e2e)), or start the `E2E` workflow before a release. The scenarios differ from the manual steps in these ways:
+
+- The trees are built with `setblock`/`fill` (naturally decaying leaves: `persistent=false`) instead of growing them with bone meal, and the trunk is broken by a bot in creative mode, so a real `BlockBreakEvent` starts the decay.
+- `BT-003` and `BT-004` turn the `random_tick_speed` game rule off, so that only the plugin can decay leaves (vanilla decay would also fire `LeavesDecayEvent`). `BT-001` keeps the default.
+- `BT-004` cancels the event with the E2E helper plugin's `e2ecancel` instead of a purpose-made listener.
+- Particles and the quiet break sound are checked in `BT-001` and `BT-003` only; the other scenarios check the leaves alone, and the pass criteria below that say otherwise are marked. Drops and the `LeavesDecayEvent` itself (except in `BT-004`) are not checked.
+
+### OP-000: FastLeafDecay enables
 
 Purpose:
-Verify that the plugin enables on the current Paper runtime and that a player can join.
+Verify that the plugin enables on the current Paper runtime.
 
 Pass criteria:
 - The server log shows FastLeafDecay enabled once.
 - No error appears in the server log.
-
-Covers:
-- DP-005
-
-The Baseline Smoke Tests are automated in [`e2e/`](e2e) (`OP-000` and `BT-001` to `BT-004`, one scenario file each, named after the plan item). They run on a real Paper server with a bot player, see the README of [`paper-e2e`](https://github.com/okocraft/public-ops/tree/main/paper-e2e); run them with `./gradlew build` and then `paper-e2e run` (the [README of `paper-e2e`](https://github.com/okocraft/public-ops/tree/main/paper-e2e) shows how to start it), or start the `E2E` workflow before a release. The scenarios differ from the manual steps below in these ways:
-
-- The trees are built with `setblock`/`fill` (naturally decaying leaves: `persistent=false`) instead of growing them with bone meal, and the trunk is broken by a bot in creative mode, so a real `BlockBreakEvent` starts the decay.
-- `BT-003` and `BT-004` turn the `random_tick_speed` game rule off, so that only the plugin can decay leaves (vanilla decay also fires `LeavesDecayEvent`, which made the first version of `BT-004` pass without the plugin; a run without the plugin showed it). `BT-001` keeps the default.
-- `BT-004` cancels the event with the E2E helper plugin's `e2ecancel` instead of a purpose-made listener.
-- Particles and the quiet break sound are not checked (the decay itself is).
 
 ### BT-001: Natural tree fast-decay path
 
@@ -250,6 +247,7 @@ Covers:
 - DP-001
 - DP-002
 - DP-005
+- DP-005
 
 Typical duration:
 About 1-2 minutes
@@ -276,7 +274,7 @@ Operation:
 Pass criteria:
 - Natural leaves that remain supported by the remaining logs are not removed by FastLeafDecay.
 - Player-placed persistent leaves are not removed after the adjacent log is broken.
-- No FastLeafDecay decay particle or sound is emitted for persistent leaves.
+- No FastLeafDecay decay particle or sound is emitted for persistent leaves. (Not checked by the automated scenario.)
 - No FastLeafDecay-related runtime exception occurs.
 
 Covers:
@@ -342,13 +340,12 @@ Operation:
 Pass criteria:
 - The test listener receives `LeavesDecayEvent` for leaves FastLeafDecay attempts to decay.
 - A leaf whose event is cancelled is not removed by FastLeafDecay.
-- FastLeafDecay's decay particle/sound is not emitted for a cancelled leaf.
+- FastLeafDecay's decay particle/sound is not emitted for a cancelled leaf. (Not checked by the automated scenario.)
 - No event recursion, abnormal event storm, or runtime exception occurs.
 
 Covers:
 - CB-004
 - DP-004
-- DP-005
 
 Typical duration:
 About 1-2 minutes
