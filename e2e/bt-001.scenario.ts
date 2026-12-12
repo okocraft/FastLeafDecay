@@ -1,0 +1,40 @@
+import { scenario } from "@okocraft/paper-e2e";
+import { DECAY_TIMEOUT_MS, breakTrunk, growTree, leaves, prepareArea } from "./support.ts";
+
+const STONE = { x: 14, y: -56, z: 10 } as const;
+
+export default scenario({
+  id: "BT-001",
+  title: "Leaves that lost their logs decay promptly and completely",
+  bots: ["Alice"],
+  async run(env, t) {
+    await prepareArea(env, "Alice");
+    await growTree(env);
+    const before = await leaves(env);
+    // A block that is not a leaf, next to the canopy: it must survive.
+    await env.setBlock(STONE.x, STONE.y, STONE.z, "minecraft:stone");
+
+    await t.step("Alice breaks the trunk", async () => {
+      await breakTrunk(env, "Alice");
+      const decayed = await env.waitUntil(async () => (await leaves(env)) === 0, DECAY_TIMEOUT_MS);
+      const after = await leaves(env);
+      const stone = await env.count(
+        "stone",
+        [STONE.x, STONE.y, STONE.z],
+        [STONE.x, STONE.y, STONE.z],
+      );
+      t.check({
+        key: "decay",
+        title: "All leaves of the unsupported canopy are gone within 20 seconds",
+        observed: { leavesBefore: before, leavesAfter: after },
+        expect: { "the tree had a canopy": before > 20, "every leaf decayed in time": decayed },
+      });
+      t.check({
+        key: "neighbors",
+        title: "A non-leaf block next to the canopy is untouched",
+        observed: { stoneBlocks: stone },
+        expect: { "the stone is still there": stone === 1 },
+      });
+    });
+  },
+});

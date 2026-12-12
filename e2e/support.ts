@@ -1,5 +1,11 @@
 import type { E2eEnv } from "@okocraft/paper-e2e";
 
+/** How long the plugin gets to decay a canopy that lost its logs (BT-001 shows it takes seconds). */
+export const DECAY_TIMEOUT_MS = 20_000;
+
+/** How long a "the leaves must stay" check watches the canopy. */
+export const STAY_WINDOW_MS = 10_000;
+
 export const TRUNK = { x: 10, z: 10 } as const;
 /** The canopy cuboid of {@link growTree}, for counting leaves. */
 export const CANOPY: { from: [number, number, number]; to: [number, number, number] } = {
