@@ -57,20 +57,19 @@ export default scenario({
       for (const y of [TOP, TOP + 1, TOP + 2, TOP + 3]) {
         await env.bot("Alice").dig(TRUNK.x, y, TRUNK.z);
       }
-      const decayed = await env.waitUntil(
-        async () => (await netherLeaves(env)) === 0,
-        DECAY_TIMEOUT_MS,
-      );
-      const after = await netherLeaves(env);
-      t.check({
+      await t.checkAbsent({
         key: "excluded",
         title: "In the excluded nether the same canopy is still complete after the same time",
-        observed: { leavesBefore: before, leavesAfter: after },
-        expect: {
-          "the tree had a canopy": before > 20,
-          "the canopy did not decay": !decayed,
-          "no leaf was removed": after === before,
+        control: "control",
+        window: {
+          ms: DECAY_TIMEOUT_MS,
+          reason: "the overworld canopy decayed within this time (the control)",
         },
+        observe: async () => ({ leavesBefore: before, leavesAfter: await netherLeaves(env) }),
+        expect: (o) => ({
+          "the tree had a canopy": o.leavesBefore > 20,
+          "no leaf was removed": o.leavesAfter === o.leavesBefore,
+        }),
       });
     });
   },

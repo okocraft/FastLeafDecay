@@ -45,7 +45,11 @@ export async function prepareArea(env: E2eEnv, player: string): Promise<void> {
 }
 
 /** Breaks the trunk from the bottom up, as a player does. */
-export async function breakTrunk(env: E2eEnv, player: string, at = TRUNK): Promise<void> {
+export async function breakTrunk(
+  env: E2eEnv,
+  player: string,
+  at: { x: number; z: number } = TRUNK,
+): Promise<void> {
   for (const y of [-60, -59, -58, -57]) {
     await env.bot(player).dig(at.x, y, at.z);
   }

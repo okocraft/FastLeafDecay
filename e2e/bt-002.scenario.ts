@@ -1,11 +1,14 @@
 import { scenario } from "@okocraft/paper-e2e";
-import { TRUNK, growTree, leaves, prepareArea } from "./support.ts";
+import { DECAY_TIMEOUT_MS, TRUNK, breakTrunk, growTree, leaves, prepareArea } from "./support.ts";
 
 const PERSISTENT = { from: [18, -58, 18], to: [20, -56, 20] } as const;
 /** Leaves of a 3x3x3 block of player-placed (persistent) leaves. */
 const PERSISTENT_COUNT = 27;
-/** Long enough for the decay of BT-001 to have finished if it applied here. */
-const OBSERVE_MS = 8_000;
+/** A third tree that loses its trunk: its canopy must decay, which shows that decay is observable here. */
+const CONTROL_TREE = { x: 22, z: 10 } as const;
+const CONTROL_CANOPY = { from: [20, -58, 8], to: [24, -56, 12] } as const;
+/** After the control tree has decayed, any decay of the other canopies would have shown too. */
+const OBSERVE_MS = 3_000;
 
 export default scenario({
   id: "BT-002",
@@ -24,7 +27,8 @@ export default scenario({
       "minecraft:oak_leaves[persistent=true]",
     );
     await env.setBlock(17, -57, 19, "minecraft:oak_log");
-    const supportedBefore = await leaves(env);
+    await growTree(env, CONTROL_TREE, 2);
+    const canopyBefore = await leaves(env);
     const persistentBefore = await env.count(
       "oak_leaves",
       [...PERSISTENT.from],
@@ -32,38 +36,47 @@ export default scenario({
     );
 
     await t.step(
-      "Alice breaks the log next to the persistent leaves, and one of two trunks",
+      "Alice breaks the log next to the persistent leaves, one of two trunks, and the trunk of a third tree",
       async () => {
         await env.teleport("Alice", 16, -60, 19);
         await alice.dig(17, -57, 19);
         await env.teleport("Alice", TRUNK.x + 2, -60, TRUNK.z + 2);
         await alice.dig(TRUNK.x, -60, TRUNK.z);
-        await t.pause(OBSERVE_MS, "decay would have finished within this time (see BT-001)");
-
-        const persistentAfter = await env.count(
-          "oak_leaves",
-          [...PERSISTENT.from],
-          [...PERSISTENT.to],
+        await env.teleport("Alice", CONTROL_TREE.x + 2, -60, CONTROL_TREE.z + 2);
+        await breakTrunk(env, "Alice", CONTROL_TREE);
+        const controlDecayed = await env.waitUntil(
+          async () =>
+            (await env.count("oak_leaves", [...CONTROL_CANOPY.from], [...CONTROL_CANOPY.to])) === 0,
+          DECAY_TIMEOUT_MS,
         );
-        const supportedAfter = await leaves(env);
         t.check({
-          key: "persistent",
-          title: "Persistent leaves stay after the log next to them is broken",
-          observed: { persistentBefore, persistentAfter },
-          expect: {
-            "the block of persistent leaves was complete": persistentBefore === PERSISTENT_COUNT,
-            "none was removed": persistentAfter === PERSISTENT_COUNT,
-          },
+          key: "decay-control",
+          title: "A canopy that lost its trunk decays in this scenario (decay is observable)",
+          observed: { controlDecayed },
+          expect: { "the control canopy decayed": controlDecayed },
         });
-        t.check({
-          key: "supported",
+        await t.checkAbsent({
+          key: "stay",
           title:
-            "Leaves that still have a log within reach stay (the second trunk holds the canopy); BT-001 is the control that decay is observable",
-          observed: { canopyBefore: supportedBefore, canopyAfter: supportedAfter },
-          expect: {
-            "the canopy had leaves": supportedBefore > 0,
-            "no leaf was removed": supportedAfter === supportedBefore,
-          },
+            "Persistent leaves, and leaves that still have a log within reach (the second trunk holds the canopy), are not removed",
+          control: "decay-control",
+          window: { ms: OBSERVE_MS, reason: "the control canopy decayed within this time" },
+          observe: async () => ({
+            persistentBefore,
+            persistentAfter: await env.count(
+              "oak_leaves",
+              [...PERSISTENT.from],
+              [...PERSISTENT.to],
+            ),
+            canopyBefore,
+            canopyAfter: await leaves(env),
+          }),
+          expect: (o) => ({
+            "the block of persistent leaves was complete": o.persistentBefore === PERSISTENT_COUNT,
+            "no persistent leaf was removed": o.persistentAfter === PERSISTENT_COUNT,
+            "the canopy had leaves": o.canopyBefore > 0,
+            "no canopy leaf was removed": o.canopyAfter === o.canopyBefore,
+          }),
         });
       },
     );

@@ -21,8 +21,18 @@ export default scenario({
 
     await t.step("Alice breaks the trunk while another plugin cancels every decay", async () => {
       await breakTrunk(env, "Alice");
-      await t.pause(STAY_WINDOW_MS, "BT-001 shows the canopy would be gone by now");
-      const after = await leaves(env);
+      await t.checkAbsent({
+        key: "kept",
+        title:
+          "No leaf of the canopy is removed after 10 seconds (the cancelled events of `received` show the plugin tried to decay them)",
+        control: "received",
+        window: { ms: STAY_WINDOW_MS, reason: "BT-001 shows the canopy would be gone by now" },
+        observe: async () => ({ leavesBefore: before, leavesAfter: await leaves(env) }),
+        expect: (o) => ({
+          "the tree had a canopy": o.leavesBefore > 20,
+          "no leaf was removed": o.leavesAfter === o.leavesBefore,
+        }),
+      });
       const cancelled = env.server
         .since(mark)
         .filter((line) => line.includes("E2E CANCELLED")).length;
@@ -40,13 +50,6 @@ export default scenario({
           "the canceller was installed": cancelling[0]?.tag === "CANCELLING",
           "events were cancelled": cancelled > 0,
         },
-      });
-      t.check({
-        key: "kept",
-        title:
-          "No leaf of the canopy is removed after 10 seconds (BT-001 is the control that decay is fast)",
-        observed: { leavesBefore: before, leavesAfter: after },
-        expect: { "the tree had a canopy": before > 20, "no leaf was removed": after === before },
       });
       t.check({
         key: "no-storm",
