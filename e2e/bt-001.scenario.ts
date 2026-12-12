@@ -28,7 +28,6 @@ export default scenario({
     await t.step("Alice breaks the trunk", async () => {
       await breakTrunk(env, "Alice");
       const decayed = await env.waitUntil(async () => (await leaves(env)) === 0, DECAY_TIMEOUT_MS);
-      const after = await leaves(env);
       const stone = await env.count(
         "stone",
         [STONE.x, STONE.y, STONE.z],
@@ -36,8 +35,8 @@ export default scenario({
       );
       t.check({
         key: "decay",
-        title: "All leaves of the unsupported canopy are gone within 20 seconds",
-        observed: { leavesBefore: before, leavesAfter: after },
+        title: "All leaves of the unsupported canopy are gone",
+        observed: { leavesBefore: before, leavesAfter: await leaves(env) },
         expect: { "the tree had a canopy": before > 20, "every leaf decayed in time": decayed },
       });
       const seen = alice.received();

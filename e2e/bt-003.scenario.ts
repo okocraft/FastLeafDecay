@@ -55,7 +55,7 @@ export default scenario({
       t.check({
         key: "control",
         title:
-          "In the overworld (not excluded) the canopy decays within 20 seconds, with particles and the break sound",
+          "In the overworld (not excluded) the canopy decays, with particles and the break sound",
         observed: { leavesBefore, leavesAfter: await leaves(env), alice: seen },
         expect: {
           "the tree had a canopy": leavesBefore > 20,
@@ -88,7 +88,7 @@ export default scenario({
       await t.checkAbsent({
         key: "excluded",
         title:
-          "In the excluded nether the same canopy is still complete after the same time, with no particles or break sound",
+          "In the excluded nether the same canopy is still complete, with no particles or break sound",
         control: "control",
         window: {
           ms: DECAY_TIMEOUT_MS,

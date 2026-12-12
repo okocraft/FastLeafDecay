@@ -30,7 +30,7 @@ export default scenario({
       await t.checkAbsent({
         key: "kept",
         title:
-          "No leaf of the canopy is removed after 10 seconds (the cancelled events of `received` show the plugin tried to decay them)",
+          "No leaf of the canopy is removed (the cancelled events of `received` show the plugin tried to decay them)",
         control: "received",
         window: {
           ms: STAY_WINDOW_MS,
