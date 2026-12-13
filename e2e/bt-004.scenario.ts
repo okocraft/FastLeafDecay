@@ -15,7 +15,7 @@ export default scenario({
   title: "A cancelled LeavesDecayEvent prevents the decay",
   bots: ["Alice"],
   // Only the plugin may change the leaves: vanilla random ticks would decay (and fire LeavesDecayEvent for) them too.
-  setupCommands: ["gamerule random_tick_speed 0"],
+  setupCommands: ["minecraft:gamerule random_tick_speed 0"],
   async run(env, t) {
     await prepareArea(env, "Alice");
     const listening = await env.helper(`e2elisten ${DECAY_EVENT}`);
