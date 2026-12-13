@@ -1,5 +1,5 @@
 {
-  "paperE2e": "0.3.0",
+  "paperE2e": "0.5.0",
   "minecraft": {
     "fromCatalog": "../gradle/libs.versions.toml#paper"
   }

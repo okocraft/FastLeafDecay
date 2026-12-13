@@ -19,7 +19,7 @@ const NETHER_TRUNK = { from: [TRUNK.x, TOP, TRUNK.z], to: [TRUNK.x, TOP + 3, TRU
 
 /** The same tree as the overworld's, on a platform in the nether. */
 async function growNetherTree(env: E2eEnv): Promise<void> {
-  await env.inWorld(NETHER, "forceload add 0 0 24 24");
+  await env.inWorld(NETHER, "minecraft:forceload add 0 0 24 24");
   await env.inWorld(NETHER, "gamerule random_tick_speed 0"); // a game rule applies to one dimension
   await env.fill([4, TOP - 1, 4], [16, TOP - 1, 16], "minecraft:stone", { world: NETHER });
   await env.fill([4, TOP, 4], [16, TOP + 8, 16], "minecraft:air", { world: NETHER });
@@ -39,7 +39,7 @@ export default scenario({
   title: "An excluded world does not fast-decay while another world does",
   bots: [{ username: "Alice", recordPackets: FEEDBACK_PACKETS }],
   // Only the plugin may change the leaves: vanilla random ticks would decay (and fire LeavesDecayEvent for) them too.
-  setupCommands: ["gamerule random_tick_speed 0"],
+  setupCommands: ["minecraft:gamerule random_tick_speed 0"],
   files: { "plugins/FastLeafDecay/config.yml": "ExcludeWorlds:\n  - world_nether\n" },
   async run(env, t) {
     const alice = env.bot("Alice");

@@ -48,8 +48,8 @@ export async function leaves(env: E2eEnv): Promise<number> {
 
 /** Opens the area to bots: loaded chunks, and a creative player standing next to the trunk. */
 export async function prepareArea(env: E2eEnv, player: string): Promise<void> {
-  env.server.command("forceload add 0 0 24 24");
-  env.server.command(`gamemode creative ${player}`);
+  env.server.command("minecraft:forceload add 0 0 24 24");
+  env.server.command(`minecraft:gamemode creative ${player}`);
   await env.teleport(player, TRUNK.x + 2, -60, TRUNK.z + 2);
 }
 
