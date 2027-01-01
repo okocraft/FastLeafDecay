@@ -8,6 +8,7 @@ repositories {
 
 paperPlugin {
     paper(libs.platform.paper)
+    paperDescriptor()
     jarName = "FastLeafDecay-${project.version}"
 }
 
