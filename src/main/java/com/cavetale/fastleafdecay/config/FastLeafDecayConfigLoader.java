@@ -1,10 +1,10 @@
 package com.cavetale.fastleafdecay.config;
 
+import org.geysermc.configurate.yaml.YamlConfigurationLoader;
 import org.jetbrains.annotations.NotNull;
 import org.spongepowered.configurate.ConfigurateException;
 import org.spongepowered.configurate.ConfigurationNode;
 import org.spongepowered.configurate.serialize.SerializationException;
-import org.spongepowered.configurate.yaml.YamlConfigurationLoader;
 
 import java.nio.file.Path;
 import java.util.ArrayList;
