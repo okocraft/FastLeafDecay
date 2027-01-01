@@ -1,6 +1,7 @@
 name: FastLeafDecay
 version: ${projectVersion}
 main: com.cavetale.fastleafdecay.FastLeafDecayPlugin
+loader: com.cavetale.fastleafdecay.FastLeafDecayLoader
 api-version: '${minecraftVersion}'
 description: Speed up Leaf Decay
 authors: [ StarTux ]

@@ -30,3 +30,12 @@ tasks.jar {
         attributes("Automatic-Module-Name" to "com.cavetale.fastleafdecay")
     }
 }
+
+tasks.processResources {
+    // The loader downloads the same Configurate version that the plugin is compiled against.
+    val configurateVersion = libs.versions.configurate.yaml.get()
+    inputs.property("configurateVersion", configurateVersion)
+    filesMatching("configurate-yaml-version.txt") {
+        expand("version" to configurateVersion)
+    }
+}
