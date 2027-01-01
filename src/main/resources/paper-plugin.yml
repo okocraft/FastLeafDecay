@@ -1,8 +1,8 @@
 name: FastLeafDecay
 version: ${projectVersion}
 main: com.cavetale.fastleafdecay.FastLeafDecayPlugin
-api-version: '1.13'
+api-version: '${minecraftVersion}'
 description: Speed up Leaf Decay
-author: StarTux
+authors: [ StarTux ]
 website: https://cavetale.com
 folia-supported: true
